@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState, useCallback } from "react";
 import { gsap } from "gsap";
+import { useTheme } from "next-themes";
 
 export interface BentoCardProps {
   color?: string;
@@ -36,7 +37,6 @@ const MOBILE_BREAKPOINT = 768;
 
 const defaultProjects: BentoCardProps[] = [
   {
-    color: "#060010",
     title: "Proyecto 1",
     description: "Descripción del proyecto",
     label: "React",
@@ -46,7 +46,6 @@ const defaultProjects: BentoCardProps[] = [
     forks: 0,
   },
   {
-    color: "#060010",
     title: "Proyecto 2",
     description: "Descripción del proyecto",
     label: "Next.js",
@@ -56,7 +55,6 @@ const defaultProjects: BentoCardProps[] = [
     forks: 0,
   },
   {
-    color: "#060010",
     title: "Proyecto 3",
     description: "Descripción del proyecto",
     label: "Node.js",
@@ -66,7 +64,6 @@ const defaultProjects: BentoCardProps[] = [
     forks: 0,
   },
   {
-    color: "#060010",
     title: "Proyecto 4",
     description: "Descripción del proyecto",
     label: "Python",
@@ -581,6 +578,16 @@ const MagicBento: React.FC<BentoProps> = ({
   const gridRef = useRef<HTMLDivElement>(null);
   const isMobile = useMobileDetection();
   const shouldDisableAnimations = disableAnimations || isMobile;
+  const { theme, resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const currentTheme = mounted ? resolvedTheme || theme : "dark";
+  const isDark = currentTheme === "dark";
+  const textColorClass = isDark ? "text-white" : "text-gray-900";
 
   return (
     <>
@@ -592,12 +599,13 @@ const MagicBento: React.FC<BentoProps> = ({
             --glow-intensity: 0;
             --glow-radius: 200px;
             --glow-color: ${glowColor};
-            --border-color: #392e4e;
-            --background-dark: #060010;
-            --white: hsl(0, 0%, 100%);
+            --border-color: ${isDark ? "#392e4e" : "#d4b3ff"};
+            --background-dark: ${isDark ? "#060010" : "#fafafa"};
+            --text-color: ${isDark ? "hsl(0, 0%, 100%)" : "hsl(0, 0%, 10%)"};
+            --white: ${isDark ? "hsl(0, 0%, 100%)" : "hsl(0, 0%, 10%)"};
             --purple-primary: rgba(132, 0, 255, 1);
-            --purple-glow: rgba(132, 0, 255, 0.2);
-            --purple-border: rgba(132, 0, 255, 0.8);
+            --purple-glow: rgba(132, 0, 255, ${isDark ? "0.2" : "0.15"});
+            --purple-border: rgba(132, 0, 255, ${isDark ? "0.8" : "0.6"});
           }
           
           .card-responsive {
@@ -649,7 +657,11 @@ const MagicBento: React.FC<BentoProps> = ({
           }
           
           .card--border-glow:hover {
-            box-shadow: 0 4px 20px rgba(46, 24, 78, 0.4), 0 0 30px rgba(${glowColor}, 0.2);
+            box-shadow: ${
+              isDark
+                ? `0 4px 20px rgba(46, 24, 78, 0.4), 0 0 30px rgba(${glowColor}, 0.2)`
+                : `0 4px 20px rgba(132, 0, 255, 0.15), 0 0 30px rgba(${glowColor}, 0.1)`
+            };
           }
           
           .particle::before {
@@ -720,9 +732,12 @@ const MagicBento: React.FC<BentoProps> = ({
             }`;
 
             const cardStyle = {
-              backgroundColor: card.color || "var(--background-dark)",
-              borderColor: "var(--border-color)",
-              color: "var(--white)",
+              backgroundColor: card.color || (isDark ? "#060010" : "#fafafa"),
+              borderColor: isDark ? "#392e4e" : "#d4b3ff",
+              color: isDark ? "#ffffff" : "#1a1a1a",
+              boxShadow: isDark
+                ? "0 2px 8px rgba(0, 0, 0, 0.3)"
+                : "0 4px 12px rgba(132, 0, 255, 0.12)",
               "--glow-x": "50%",
               "--glow-y": "50%",
               "--glow-intensity": "0",
@@ -748,7 +763,9 @@ const MagicBento: React.FC<BentoProps> = ({
                     }
                     className="h-full flex flex-col justify-between"
                   >
-                    <div className="card__header flex justify-between items-start gap-3 relative text-white">
+                    <div
+                      className={`card__header flex justify-between items-start gap-3 relative ${textColorClass}`}
+                    >
                       <span className="card__label text-sm font-medium">
                         {card.label}
                       </span>
@@ -758,7 +775,9 @@ const MagicBento: React.FC<BentoProps> = ({
                         </span>
                       )}
                     </div>
-                    <div className="card__content flex flex-col relative text-white flex-1 justify-center">
+                    <div
+                      className={`card__content flex flex-col relative ${textColorClass} flex-1 justify-center`}
+                    >
                       <h3
                         className={`card__title font-semibold text-lg m-0 mb-2 ${
                           textAutoHide ? "text-clamp-1" : ""
@@ -775,7 +794,9 @@ const MagicBento: React.FC<BentoProps> = ({
                       </p>
                     </div>
                     {(card.stars !== undefined || card.forks !== undefined) && (
-                      <div className="card__footer flex gap-4 text-xs opacity-70 text-white">
+                      <div
+                        className={`card__footer flex gap-4 text-xs opacity-70 ${textColorClass}`}
+                      >
                         {card.stars !== undefined && (
                           <span className="flex items-center gap-1">
                             ⭐ {card.stars}
@@ -911,7 +932,9 @@ const MagicBento: React.FC<BentoProps> = ({
                   card.repoUrl && window.open(card.repoUrl, "_blank")
                 }
               >
-                <div className="card__header flex justify-between items-start gap-3 relative text-white">
+                <div
+                  className={`card__header flex justify-between items-start gap-3 relative ${textColorClass}`}
+                >
                   <span className="card__label text-sm font-medium">
                     {card.label}
                   </span>
@@ -919,7 +942,9 @@ const MagicBento: React.FC<BentoProps> = ({
                     <span className="text-xs opacity-70">{card.language}</span>
                   )}
                 </div>
-                <div className="card__content flex flex-col relative text-white flex-1 justify-center">
+                <div
+                  className={`card__content flex flex-col relative ${textColorClass} flex-1 justify-center`}
+                >
                   <h3
                     className={`card__title font-semibold text-lg m-0 mb-2 ${
                       textAutoHide ? "text-clamp-1" : ""
@@ -936,7 +961,9 @@ const MagicBento: React.FC<BentoProps> = ({
                   </p>
                 </div>
                 {(card.stars !== undefined || card.forks !== undefined) && (
-                  <div className="card__footer flex gap-4 text-xs opacity-70 text-white">
+                  <div
+                    className={`card__footer flex gap-4 text-xs opacity-70 ${textColorClass}`}
+                  >
                     {card.stars !== undefined && (
                       <span className="flex items-center gap-1">
                         ⭐ {card.stars}

@@ -1,10 +1,11 @@
 "use client";
+import React from "react";
 
-export default function AboutMe() {
+function AboutMe() {
   return (
-    <div>
-      <h1>About Me</h1>
-      <p>
+    <div className="w-full min-h-[150px]">
+      <h1 className="text-3xl font-bold mb-4">Sobre mí</h1>
+      <p className="text-base leading-relaxed">
         Lorem ipsum dolor sit, amet consectetur adipisicing elit. Excepturi
         corrupti architecto cumque ad? Eaque unde necessitatibus odio possimus
         porro dolor odit voluptates voluptas accusamus, numquam dicta, ducimus
@@ -13,3 +14,5 @@ export default function AboutMe() {
     </div>
   );
 }
+
+export default React.memo(AboutMe);

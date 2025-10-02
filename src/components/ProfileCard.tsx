@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useCallback, useMemo } from "react";
+import Image from "next/image";
 import "./ProfileCard.css";
 
 interface ProfileCardProps {
@@ -62,7 +63,7 @@ const ProfileCardComponent: React.FC<ProfileCardProps> = ({
   innerGradient,
   showBehindGradient = true,
   className = "",
-  enableTilt = true,
+  enableTilt = false, // Deshabilitado por defecto para mejorar LCP
   enableMobileTilt = false,
   mobileTiltSensitivity = 5,
   miniAvatarUrl,
@@ -258,7 +259,7 @@ const ProfileCardComponent: React.FC<ProfileCardProps> = ({
               );
             }
           })
-          .catch((err: any) => console.error(err));
+          .catch(() => {});
       } else {
         window.addEventListener("deviceorientation", deviceOrientationHandler);
       }
@@ -327,11 +328,16 @@ const ProfileCardComponent: React.FC<ProfileCardProps> = ({
           <div className="pc-shine" />
           <div className="pc-glare" />
           <div className="pc-content pc-avatar-content">
-            <img
+            <Image
               className="avatar"
               src={avatarUrl}
               alt={`${name || "User"} avatar`}
-              loading="lazy"
+              width={400}
+              height={400}
+              priority
+              quality={85}
+              sizes="(max-width: 768px) 100vw, 400px"
+              style={{ objectFit: "cover", objectPosition: "center" }}
               onError={(e) => {
                 const target = e.target as HTMLImageElement;
                 target.style.display = "none";
@@ -341,14 +347,17 @@ const ProfileCardComponent: React.FC<ProfileCardProps> = ({
               <div className="pc-user-info">
                 <div className="pc-user-details">
                   <div className="pc-mini-avatar">
-                    <img
+                    <Image
                       src={miniAvatarUrl || avatarUrl}
                       alt={`${name || "User"} mini avatar`}
-                      loading="lazy"
+                      width={48}
+                      height={48}
+                      quality={75}
+                      sizes="48px"
+                      style={{ objectFit: "cover" }}
                       onError={(e) => {
                         const target = e.target as HTMLImageElement;
                         target.style.opacity = "0.5";
-                        target.src = avatarUrl;
                       }}
                     />
                   </div>
