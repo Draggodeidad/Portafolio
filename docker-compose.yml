@@ -1,0 +1,17 @@
+version: "3"
+
+services:
+  test-docker:
+    image: test-3523110651
+    ports:
+      - "3000:3000"
+    deploy:
+      mode: replicated
+      replicas: 3
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 5
+      update_config:
+        parallelism: 2
+        delay: 100s

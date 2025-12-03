@@ -1,6 +1,9 @@
-import React, { useRef, useEffect, useState, useCallback } from "react";
+"use client";
+import React, { useRef, useEffect, useState, useCallback, use } from "react";
 import { gsap } from "gsap";
 import { useTheme } from "next-themes";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export interface BentoCardProps {
   color?: string;
@@ -40,7 +43,7 @@ const defaultProjects: BentoCardProps[] = [
     title: "Proyecto 1",
     description: "Descripción del proyecto",
     label: "React",
-    repoUrl: "https://github.com/usuario/proyecto1",
+    repoUrl: "/proyect1",
     language: "TypeScript",
     stars: 0,
     forks: 0,
@@ -49,7 +52,7 @@ const defaultProjects: BentoCardProps[] = [
     title: "Proyecto 2",
     description: "Descripción del proyecto",
     label: "Next.js",
-    repoUrl: "https://github.com/usuario/proyecto2",
+    repoUrl: "/proyect2",
     language: "JavaScript",
     stars: 0,
     forks: 0,
@@ -58,7 +61,7 @@ const defaultProjects: BentoCardProps[] = [
     title: "Proyecto 3",
     description: "Descripción del proyecto",
     label: "Node.js",
-    repoUrl: "https://github.com/usuario/proyecto3",
+    repoUrl: "/proyect3",
     language: "TypeScript",
     stars: 0,
     forks: 0,
@@ -67,7 +70,7 @@ const defaultProjects: BentoCardProps[] = [
     title: "Proyecto 4",
     description: "Descripción del proyecto",
     label: "Python",
-    repoUrl: "https://github.com/usuario/proyecto4",
+    repoUrl: "/proyect4", // Ruta interna para Next.js
     language: "Python",
     stars: 0,
     forks: 0,
@@ -588,7 +591,7 @@ const MagicBento: React.FC<BentoProps> = ({
   const currentTheme = mounted ? resolvedTheme || theme : "dark";
   const isDark = currentTheme === "dark";
   const textColorClass = isDark ? "text-white" : "text-gray-900";
-
+  const router = useRouter();
   return (
     <>
       <style>
@@ -758,9 +761,7 @@ const MagicBento: React.FC<BentoProps> = ({
                   enableMagnetism={enableMagnetism}
                 >
                   <div
-                    onClick={() =>
-                      card.repoUrl && window.open(card.repoUrl, "_blank")
-                    }
+                    onClick={() => card.repoUrl && router.push(card.repoUrl)}
                     className="h-full flex flex-col justify-between"
                   >
                     <div
@@ -928,9 +929,9 @@ const MagicBento: React.FC<BentoProps> = ({
                   el.addEventListener("mouseleave", handleMouseLeave);
                   el.addEventListener("click", handleClick);
                 }}
-                onClick={() =>
-                  card.repoUrl && window.open(card.repoUrl, "_blank")
-                }
+                onClick={() => {
+                  if (card.repoUrl) router.push(card.repoUrl);
+                }}
               >
                 <div
                   className={`card__header flex justify-between items-start gap-3 relative ${textColorClass}`}

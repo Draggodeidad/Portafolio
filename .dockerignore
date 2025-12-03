@@ -1,0 +1,23 @@
+# Dependencias
+node_modules
+
+# Build de Next.js
+.next
+
+
+# Control de versiones
+.git
+.gitignore
+
+
+# Docker
+Dockerfile
+.dockerignore
+
+# Documentación y archivos de desarrollo
+README.md
+
+
+# Archivos de Next.js
+.vercel
+next-env.d.ts
